@@ -741,7 +741,6 @@ const EXERCISE_DB = {
         {id:'leg_press', name:'Leg Press',                  sets:3, rep:'10 to 12',sw:360, unit:'lb',      equip:'machine', prog:'Hit 3×12 → add 20 lb. Full ROM, do not lock knees.'},
         {id:'pendulum',  name:'Pendulum Squat',             sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Knees travel forward, sink into a deep quad stretch at the bottom. Hit top of range 2 sessions → add 10 lb.'},
         {id:'smith_sq',  name:'Smith Machine Squat',        sets:3, rep:'6 to 10', sw:135, unit:'lb',      equip:'machine', prog:'Feet slightly forward of the bar, sit straight down, full depth. Hit top of range 2 sessions → add 10 lb.'},
-        {id:'belt_sq',   name:'Belt Squat / V-Squat',       sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Load through the hips, not the spine. Upright torso, full depth. Hit top of range 2 sessions → add 10 lb.'},
       ]},
       { id:'legs_hinge', name:'Hip Hinge (Main)', min:1, max:1, isMain:true, exercises:[
         {id:'rdl',       name:'Romanian Deadlift',          sets:3, rep:'8 to 10', sw:195, unit:'lb',      equip:'barbell', prog:'Hit 3×10 → add 10 lb. Feel hamstring stretch every rep.'},
@@ -932,7 +931,6 @@ const MUSCLE_META = {
   leg_press:  {primary:['quads','glutes'],            secondary:['hamstrings'],               mechanics:['knee_dominant','compound','bilateral']},
   pendulum:   {primary:['quads','glutes'],            secondary:['hamstrings'],               mechanics:['knee_dominant','compound','bilateral']},
   smith_sq:   {primary:['quads','glutes'],            secondary:['hamstrings','core'],        mechanics:['knee_dominant','compound','bilateral','spinal_loading']},
-  belt_sq:    {primary:['quads','glutes'],            secondary:['hamstrings'],               mechanics:['knee_dominant','compound','bilateral']},
   rdl:        {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral','spinal_loading']},
   smith_rdl:  {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral','spinal_loading']},
   sldl:       {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral','spinal_loading']},
@@ -976,7 +974,6 @@ const EX_LOAD = {
   leg_press:  {axial:0, pattern:'squat_machine',  sfr:'high'},
   pendulum:   {axial:0, pattern:'squat_machine',  sfr:'high'},
   smith_sq:   {axial:2, pattern:'squat_bar',      sfr:'high'},
-  belt_sq:    {axial:0, pattern:'squat_machine',  sfr:'high'},
   rdl:        {axial:2, pattern:'hinge',          sfr:'high'},
   smith_rdl:  {axial:2, pattern:'hinge',          sfr:'high'},
   sldl:       {axial:1, pattern:'hinge',          sfr:'high'},
@@ -2931,7 +2928,7 @@ function getInc(ex, aggressive){
   // Calves and leg press - big jumps (incl. pull-day calf raises)
   if(['calves','calves_seat','leg_press','calf_p','calf_seat_p','calf_lp'].includes(ex.id)) return aggressive?30:20;
   // Leg compounds
-  if(['hack_sq','rdl','bb_squat','sldl','pendulum','smith_sq','belt_sq','smith_rdl'].includes(ex.id)) return aggressive?15:10;
+  if(['hack_sq','rdl','bb_squat','sldl','pendulum','smith_sq','smith_rdl'].includes(ex.id)) return aggressive?15:10;
   // Single leg
   if(['sl_press','bss','lunges','step_ups','smith_split'].includes(ex.id)) return aggressive?10:5;
   // Leg isolation + hip machines
@@ -3020,38 +3017,62 @@ function getSugRaw(ex){
     };
   }
 
-  // ── Detect mid-session weight drops ──
-  // If the user had to drop weight during the session, use the LOWER weight
-  // as the true working weight. The heavier set was a miss, not a baseline.
-  const lastWeights=(last.sets||[]).filter(Boolean).map(s=>s.weight).filter(w=>w!=null);
+  // ── CLASSIFY LAST SESSION'S WEIGHT PATTERN ──
+  // Four very different things can produce mixed weights across sets, and
+  // each means something different for what to lift next:
+  //   same weight  → straight sets, normal double progression
+  //   top set      → ONE heavy set that HIT the range, then lighter back-offs
+  //   ramp         → you worked UP, heaviest set last (that's the real weight)
+  //   failure drop → a set missed the range, so you took weight off
+  const lastSets=(last.sets||[]).filter(Boolean);
+  const lastWeights=lastSets.map(s=>s.weight).filter(w=>w!=null);
+  const botR=botRep(ex);
+  const s0all=lastSets[0]||{};
+  const maxW=lastWeights.length?Math.max(...lastWeights):0;
   const allSameWeight=lastWeights.length>0&&lastWeights.every(w=>w===lastWeights[0]);
   const hadWeightDrop=!allSameWeight && lastWeights.length>1;
+  const setsAt=w=>lastSets.filter(s=>s.weight===w);
 
-  // A heavy first set that HIT its target (>= bottom of range), followed by
-  // lighter sets, is an intentional top-set + back-off — NOT a failed drop —
-  // even if the top-back scheme wasn't formally applied. Progress off the top set.
-  const s0all=(last.sets||[]).filter(Boolean)[0]||{};
-  const botR=botRep(ex);
-  const topSetPattern = hadWeightDrop && s0all.reps && s0all.reps>=botR &&
-                        s0all.weight===Math.max(...lastWeights);
+  // A deliberate top set is ONE set at the heaviest weight, it hit at least
+  // the bottom of the range, and everything after it is lighter. TWO sets at
+  // the top weight where the second one missed the range is a FAILURE DROP,
+  // not a back-off — reading it as a top set is what makes the app suggest
+  // more weight after a session you had to bail out of.
+  const descending=lastWeights.every((w,i)=>i===0||w<=lastWeights[i-1]);
+  // A real back-off is a clear step down (<=90% of the top set) or still hits
+  // the rep range. A barely-lighter set that also missed the range is you
+  // grinding the weight down, not programming back-offs.
+  const afterTop=lastSets.slice(1);
+  const backoffsLookIntentional = afterTop.length>0 &&
+    afterTop.every(s=>s.weight<=maxW*0.9 || (s.reps && s.reps>=botR));
+  const topSetPattern = hadWeightDrop && s0all.weight===maxW && setsAt(maxW).length===1 &&
+                        descending && !!s0all.reps && s0all.reps>=botR &&
+                        backoffsLookIntentional;
+  // Ramp: the heaviest set came last, so nothing failed — the top of the ramp
+  // is the working weight.
+  const rampPattern = hadWeightDrop && !topSetPattern &&
+                      lastWeights[lastWeights.length-1]===maxW;
+  const rampNote = rampPattern ? ` You ramped up to ${maxW} ${ex.unit} last time — that's the working weight.` : '';
 
   let lastW, workingSets;
   if(last.technique==='topback' || topSetPattern){
-    // Use the heavy TOP set as the reference so the intentional back-off
-    // weights aren't read as a failed weight drop.
-    lastW=s0all.weight||ex.sw;
+    // Progress off the heavy TOP set; the back-offs are intentional volume.
+    lastW=maxW;
     workingSets=[s0all];
+  } else if(rampPattern){
+    lastW=maxW;
+    workingSets=setsAt(maxW);
   } else if(hadWeightDrop){
-    // Use the weight from the final set (what they dropped to)
+    // Failure drop: the weight you finished at is the honest working weight.
     lastW=lastWeights[lastWeights.length-1];
-    // Only evaluate reps from sets at the working weight for progression
-    workingSets=(last.sets||[]).filter(s=>s&&s.weight===lastW);
+    workingSets=setsAt(lastW);
   } else {
     lastW=lastWeights.length?lastWeights[0]:ex.sw;
-    workingSets=(last.sets||[]).filter(Boolean);
+    workingSets=lastSets.slice();
   }
 
-  // Min/avg reps calculated from working sets only (excludes failed heavy sets)
+  // Rep/RIR summaries, computed from the WORKING sets only so a failed heavy
+  // set or an intentional back-off never drags the numbers around.
   const minR=(sets)=>{
     if(!sets||!sets.length) return 0;
     if(sets.some(s=>!s.reps)) return 0;
@@ -3066,12 +3087,9 @@ function getSugRaw(ex){
     if(!entry||!entry.sets) return [];
     return Array.from({length:ex.sets},(_,i)=>entry.sets[i]&&entry.sets[i].reps?entry.sets[i].reps:null);
   };
-
   const lMin=minR(workingSets);
   const lAvg=avgR(workingSets);
   const lReps=getRepsArray(last);
-
-  // Average RIR from last session (if logged)
   const avgRir=(sets)=>{
     if(!sets||!sets.length) return null;
     const rirs=sets.filter(s=>s&&s.rir!=null).map(s=>s.rir);
@@ -3079,16 +3097,38 @@ function getSugRaw(ex){
   };
   const lastRir=avgRir(workingSets);
 
-  // ── CASE 0: Weight drop recovery ──
-  // If user dropped weight last session, stay at the dropped weight.
-  // They need to prove they can handle it for full sets before progressing.
-  // Skip the weight-drop case for a prior top+back-off session — its varied
-  // weights are intentional, and the guard above already set workingSets to
-  // the top set, so let the rep-based cases evaluate that instead.
-  if(hadWeightDrop && last.technique!=='topback' && !topSetPattern){
-    const heavyW=Math.max(...lastWeights);
-    return{txt:`${lastW} ${ex.unit}`,go:false,val:lastW,
-      reason:`Last session you dropped from ${heavyW} to ${lastW}. Stay here and hit ${top} reps on all ${ex.sets} sets before going back up.`,
+  // ── CASE 0: Failure drop ──
+  // You took weight off mid-session because a set missed the range. What to do
+  // next depends on whether the heavy weight was usable at all:
+  //   • first heavy set hit the range  → the weight is right, you just ran out
+  //     of gas. HOLD it and even the later sets out. Never add weight here.
+  //   • first heavy set missed the range → too heavy. Build at the weight you
+  //     finished on until all sets reach the top.
+  if(hadWeightDrop && last.technique!=='topback' && !topSetPattern && !rampPattern){
+    const heavySets=setsAt(maxW);
+    const heavyFirst=(heavySets[0]&&heavySets[0].reps)||0;
+    const droppedW=lastW;
+    if(heavyFirst>=botR){
+      const heavyReps=heavySets.map(x=>x.reps||0);
+      const missed=heavyReps.filter(r=>r<botR).length;
+      const targetReps=Array.from({length:ex.sets},(_,i)=>{
+        const s=lastSets[i];
+        const base=(s&&s.weight===maxW&&s.reps)?Math.max(s.reps,botR):botR;
+        return Math.min(base, top);
+      });
+      // If every target just matches what you already did (e.g. the whole
+      // session sat at the bottom of the range), ask for one more on set 1 so
+      // there is something to actually beat.
+      if(heavyReps.length && targetReps.every((t,i)=>!lastSets[i]||t<=(lastSets[i].reps||0)))
+        targetReps[0]=Math.min(targetReps[0]+1, top);
+      const detail = missed
+        ? `set ${heavyReps.findIndex(r=>r<botR)+1} fell to ${Math.min(...heavyReps)} (below ${botR})`
+        : `the later sets came off the weight`;
+      return{txt:`${maxW} ${ex.unit}`,go:false,val:maxW,micro:true,targetReps,
+        reason:`Last time at ${maxW} ${ex.unit} your first set hit ${heavyFirst}, then ${detail}, so you dropped to ${droppedW}. The weight isn't the problem — the back half of the session is. Repeat ${maxW} and aim ${targetReps.join('/')}. All ${ex.sets} sets at ${top} → weight goes up.`};
+    }
+    return{txt:`${droppedW} ${ex.unit}`,go:false,val:droppedW,
+      reason:`Last session ${maxW} ${ex.unit} didn't give you ${botR} reps, so you dropped to ${droppedW}. Stay at ${droppedW} and hit ${top} reps on all ${ex.sets} sets before going back up.`,
       micro:false};
   }
 
@@ -3099,7 +3139,7 @@ function getSugRaw(ex){
     const aggressive=lAvg-top>=threshold*1.5;
     const newW=lastW+getInc(ex,aggressive);
     return{txt:`📈 Jump → ${newW} ${ex.unit}`,go:true,val:newW,
-      reason:`Averaged ${Math.round(lAvg)} reps (target: ${top}). Weight was too light.`,micro:false};
+      reason:`Averaged ${Math.round(lAvg)} reps (target: ${top}). Weight was too light.`+rampNote,micro:false};
   }
 
   // CASE 2: RIR fast-track (hit target reps and it felt easy)
@@ -3109,19 +3149,22 @@ function getSugRaw(ex){
     const aggressive=lastRir>=3;
     const newW=lastW+getInc(ex,aggressive);
     return{txt:`📈 Go up → ${newW} ${ex.unit}`,go:true,val:newW,
-      reason:`Hit ${top}+ reps at RIR ${Math.round(lastRir)}. Felt easy enough to progress now.`,micro:false};
+      reason:`Hit ${top}+ reps at RIR ${Math.round(lastRir)}. Felt easy enough to progress now.`+rampNote,micro:false};
   }
 
   // CASE 3: Standard double progression (2 sessions at same weight, both hit top)
   if(h.length>=2){
-    const prev=h[h.length-2];
+    const refIdx=h.indexOf(last);
+    const prev=h[(refIdx>0?refIdx:h.length-1)-1];
+    if(prev){
     const prevW=prev.sets&&prev.sets[0]?prev.sets[0].weight:0;
     const prevWorkingSets=(prev.sets||[]).filter(Boolean);
     const pMin=minR(prevWorkingSets);
     if(lastW===prevW&&lMin>=top&&pMin>=top){
       const newW=lastW+getInc(ex,false);
       return{txt:`📈 Go up → ${newW} ${ex.unit}`,go:true,val:newW,
-        reason:`Hit ${top}+ reps both sessions ✓`,micro:false};
+        reason:`Hit ${top}+ reps both sessions ✓`+rampNote,micro:false};
+    }
     }
   }
 
@@ -3135,7 +3178,7 @@ function getSugRaw(ex){
     const newW=lastW+getInc(ex,false);
     const rirNote = lastRir!=null ? ` (RIR ~${Math.round(lastRir)})` : '';
     return{txt:`📈 Go up → ${newW} ${ex.unit}`,go:true,val:newW,
-      reason:`Hit ${top}+ reps on all sets last time${rirNote}. Time to add weight.`,
+      reason:`Hit ${top}+ reps on all sets last time${rirNote}. Time to add weight.`+rampNote,
       micro:false};
   }
 
@@ -3144,7 +3187,7 @@ function getSugRaw(ex){
   // top → the fix is RECOVERY, not more reps. Don't tell them to beat their
   // reps (that contradicts the coach's back-off advice). Hold the weight and
   // pull effort back a notch. Fires before the micro-progression case.
-  if(lMin>0 && lMin<top){
+  if(lMin>0 && top-lMin>1){
     const avgRirAll=getRecentAvgRir(ex.id,3);
     if(avgRirAll!=null && avgRirAll<1 && getStallStatus(ex.id)){
       const deloadNote = shouldRecommendDeload() ? ' You\'re also due for a deload — that\'s the real reset here.' : ' If it\'s still stuck in a couple sessions, take a deload.';
@@ -3181,6 +3224,21 @@ function getSugRaw(ex){
         }
       }
     }
+  }
+
+  // CASE 3.8: Top-set or ramp sessions progress off ONE set, so per-set rep
+  // targets across mixed weights (CASE 4 below) would be nonsense — it would
+  // show back-off reps as targets for the heavy weight. Give the heavy set a
+  // single rep target instead.
+  if((topSetPattern || rampPattern || last.technique==='topback') && lMin>0 && lMin<top){
+    const tgt=Math.min(lMin+1, top);
+    const boW=backoffWeight(lastW);
+    const lead = rampPattern
+      ? `You worked up to ${lastW} ${ex.unit} and got ${lMin}.`
+      : `Top set at ${lastW} ${ex.unit}: you hit ${lMin} last time.`;
+    return{txt:`${lastW} ${ex.unit}`,go:false,val:lastW,micro:false,
+      backoff: rampPattern?undefined:boW,
+      reason:`${lead} Aim for ${tgt} (range tops out at ${top})${rampPattern?'':`, then back-offs around ${boW} ${ex.unit}`}. Reach ${top} on that set → add weight.`};
   }
 
   // CASE 4: Micro rep progression (real double progression)
