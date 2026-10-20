@@ -641,7 +641,6 @@ const EXERCISE_DB = {
         {id:'bb_bench',  name:'Barbell Bench Press',         sets:3, rep:'6 to 10', sw:135, unit:'lb',      equip:'barbell', prog:'Shoulder blades pinned, bar to mid-chest, controlled touch. Hit top of range 2 sessions → add 5 lb.'},
         {id:'mach_chest',name:'Machine Chest Press',         sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Seat so handles line up with mid-chest. Stable enough to push close to failure safely. Hit top of range → add weight.'},
         {id:'inc_mach_press',name:'Incline Machine Press',   sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Hammer Strength style. Upper chest focus, full stretch at the bottom. Hit top of range → add weight.'},
-        {id:'smith_inc', name:'Smith Machine Incline Press', sets:3, rep:'8 to 12', sw:95,  unit:'lb',      equip:'machine', prog:'Bench at 30 degrees, bar to upper chest. Fixed path lets you train hard with no spotter. Hit top of range → add 5 lb.'},
         {id:'mach_sh_press',name:'Seated Machine Shoulder Press',sets:3,rep:'8 to 12',sw:70, unit:'lb',     equip:'machine', prog:'Back flat on the pad, press to just short of lockout. Hit top of range → add weight.'},
       ]},
       { id:'push_chest', name:'Chest Accessory', min:1, max:2, exercises:[
@@ -872,7 +871,6 @@ const MUSCLE_META = {
   bb_bench:   {primary:['chest'],                   secondary:['triceps','shoulders'],      mechanics:['horizontal_push','compound','bilateral']},
   mach_chest: {primary:['chest'],                   secondary:['triceps','shoulders'],      mechanics:['horizontal_push','compound','bilateral']},
   inc_mach_press:{primary:['upper_chest','chest'],  secondary:['triceps','shoulders'],      mechanics:['horizontal_push','compound','bilateral']},
-  smith_inc:  {primary:['upper_chest','chest'],     secondary:['triceps','shoulders'],      mechanics:['horizontal_push','compound','bilateral']},
   mach_sh_press:{primary:['shoulders'],             secondary:['triceps','upper_chest'],    mechanics:['vertical_push','compound','bilateral','overhead']},
   pec_deck:   {primary:['chest'],                   secondary:['shoulders'],                mechanics:['horizontal_push','fly','isolation']},
   lth_fly:    {primary:['upper_chest'],             secondary:['shoulders'],                mechanics:['fly','isolation']},
@@ -1031,7 +1029,6 @@ const EX_LOAD = {
   bb_bench:   {axial:1, pattern:'horiz_push',     sfr:'high'},
   mach_chest: {axial:0, pattern:'horiz_push',     sfr:'high'},
   inc_mach_press:{axial:0, pattern:'horiz_push',  sfr:'high'},
-  smith_inc:  {axial:0, pattern:'horiz_push',     sfr:'high'},
   mach_sh_press:{axial:0, pattern:'vert_push',    sfr:'high'},
   cable_fly:  {axial:0, pattern:'fly',            sfr:'high'},
   db_fly:     {axial:0, pattern:'fly',            sfr:'med'},
@@ -2937,7 +2934,7 @@ function getInc(ex, aggressive){
   if(['lat_pull','neutral_pull','bar_row','cable_row','pendlay','db_row','sa_pull',
       'wide_row'].includes(ex.id)) return aggressive?15:10;
   // Main presses
-  if(['ohp','cgbp','bb_bench','smith_inc','mach_chest','inc_mach_press','mach_sh_press'].includes(ex.id)) return aggressive?10:5;
+  if(['ohp','cgbp','bb_bench','mach_chest','inc_mach_press','mach_sh_press'].includes(ex.id)) return aggressive?10:5;
   // Bodyweight - not applicable but return 5 as fallback
   if(ex.unit==='BW'||ex.unit==='band') return 5;
   // Everything else (DB bench, curls, cable work, etc)
