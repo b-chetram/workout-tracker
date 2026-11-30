@@ -640,6 +640,7 @@ const EXERCISE_DB = {
         {id:'inc_db_press',name:'Incline DB Press',          sets:3, rep:'8 to 12', sw:60,  unit:'lb DB',   equip:'dumbbell', prog:'Bench at 30 degrees. Deep stretch at the bottom, press slightly back over the shoulders. Hit top of range → add 5 lb.'},
         {id:'bb_bench',  name:'Barbell Bench Press',         sets:3, rep:'6 to 10', sw:135, unit:'lb',      equip:'barbell', prog:'Shoulder blades pinned, bar to mid-chest, controlled touch. Hit top of range 2 sessions → add 5 lb.'},
         {id:'mach_chest',name:'Machine Chest Press',         sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Seat so handles line up with mid-chest. Stable enough to push close to failure safely. Hit top of range → add weight.'},
+        {id:'pl_chest',  name:'Plate-Loaded Chest Press',    sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Hammer Strength style. Log the plate weight the same way every time (total, not per side). Deep stretch at the bottom, press to just short of lockout. Hit top of range → add weight.'},
         {id:'inc_mach_press',name:'Incline Machine Press',   sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Hammer Strength style. Upper chest focus, full stretch at the bottom. Hit top of range → add weight.'},
         {id:'mach_sh_press',name:'Seated Machine Shoulder Press',sets:3,rep:'8 to 12',sw:70, unit:'lb',     equip:'machine', prog:'Back flat on the pad, press to just short of lockout. Hit top of range → add weight.'},
       ]},
@@ -689,7 +690,6 @@ const EXERCISE_DB = {
         {id:'db_row',    name:'Dumbbell Row (Single Arm)',   sets:3, rep:'8 to 12', sw:70,  unit:'lb DB',   equip:'dumbbell', prog:'Hit 3×12 → add 5 lb. Full stretch at bottom, pull to hip.'},
         {id:'sa_cable_row',name:'Single-Arm Cable Row',     sets:3, rep:'10 to 12',sw:60,  unit:'lb cable',equip:'cable', prog:'Reach forward into a full lat stretch, pull the elbow back past the torso. Hit 3×12 → add 5 lb.'},
         {id:'wide_row',  name:'Wide-Grip Cable Row',        sets:3, rep:'10 to 12',sw:110, unit:'lb cable',equip:'cable', prog:'Wide bar, elbows flared, pull to the upper chest. Upper back and rear delt focus. Hit 3×12 → add 5 lb.'},
-        {id:'meadows',   name:'Meadows Row',                sets:3, rep:'8 to 12', sw:70,  unit:'lb',      equip:'barbell', prog:'Landmine, staggered stance, pull the elbow high and back. Hit top of range → add 5 to 10 lb.'},
       ]},
       { id:'pull_lat', name:'Lat Isolation (optional)', min:0, max:1, optional:true,
         note:'Optional — add a lat isolation finisher if you want extra lat work today.', exercises:[
@@ -710,7 +710,6 @@ const EXERCISE_DB = {
       ]},
       // 2nd weekly calf hit — calves thrive on frequency (were under optimal).
       { id:'pull_calf', name:'Calves', min:1, max:1, exercises:[
-        {id:'calf_p',    name:'Calf Raise',                 sets:4, rep:'12 to 20',sw:200, unit:'lb',      equip:'machine', prog:'Hit top of range → add weight. Full stretch at the bottom, 2 sec pause, hard squeeze at the top.'},
         {id:'calf_seat_p',name:'Seated Calf Raise',         sets:4, rep:'12 to 20',sw:100, unit:'lb',      equip:'machine', prog:'Targets the soleus. Full stretch at the bottom, 2 sec pause. Hit top of range → add weight.'},
       ]},
       { id:'pull_bi', name:'Biceps', min:2, max:2, exercises:[
@@ -745,7 +744,6 @@ const EXERCISE_DB = {
         {id:'rdl',       name:'Romanian Deadlift',          sets:3, rep:'8 to 10', sw:195, unit:'lb',      equip:'barbell', prog:'Hit 3×10 → add 10 lb. Feel hamstring stretch every rep.'},
         {id:'smith_rdl', name:'Smith Machine RDL',          sets:3, rep:'8 to 10', sw:135, unit:'lb',      equip:'machine', prog:'Hips back, bar tracks the thighs, stop at a full hamstring stretch. Hit 3×10 → add 10 lb.'},
         {id:'sldl',      name:'Stiff Leg Deadlift (DB)',    sets:3, rep:'10 to 12',sw:60,  unit:'lb DB',   equip:'dumbbell', prog:'Hit 3×12 → add 5 lb. Slight knee bend, deep stretch.'},
-        {id:'back_ext',  name:'45° Back Extension',         sets:3, rep:'10 to 15',sw:25,  unit:'lb plate',equip:'machine', prog:'Round slightly over the pad and drive with the hamstrings, not the lower back. Hit 3×15 → add a plate.'},
       ]},
       { id:'legs_single', name:'Single Leg / Accessory (optional)', min:0, max:1, optional:true,
         note:'Optional extra — add a single-leg movement here only if you’ve got gas left after your main lift.', exercises:[
@@ -769,9 +767,7 @@ const EXERCISE_DB = {
         {id:'hip_abd',   name:'Hip Abduction Machine',       sets:3, rep:'12 to 15',sw:90,  unit:'lb',      equip:'machine', prog:'Push the legs apart under control, 1 sec hold, slow return. Hit 3×15 → add weight.'},
       ]},
       { id:'legs_calf', name:'Calves', min:1, max:1, exercises:[
-        {id:'calves',    name:'Standing Calf Raise',        sets:3, rep:'12 to 15',sw:360, unit:'lb',      equip:'machine', prog:'Hit 3×15 → add 20 lb. Full stretch at bottom, 2 sec hold at top.'},
         {id:'calves_seat',name:'Seated Calf Raise',         sets:3, rep:'12 to 15',sw:100, unit:'lb',      equip:'machine', prog:'Hit 3×15 → add 10 lb. Targets soleus. 2 sec hold at top.'},
-        {id:'calf_lp',   name:'Leg Press Calf Press',        sets:3, rep:'12 to 20',sw:200, unit:'lb',      equip:'machine', prog:'Balls of the feet on the platform edge, full stretch at the bottom, 2 sec hold. Hit top of range → add 20 lb.'},
       ]},
     ]
   }
@@ -869,6 +865,7 @@ const MUSCLE_META = {
   db_fly:     {primary:['chest'],                   secondary:['shoulders'],                mechanics:['horizontal_push','fly','isolation']},
   inc_db_press:{primary:['upper_chest','chest'],    secondary:['triceps','shoulders'],      mechanics:['horizontal_push','compound','bilateral']},
   bb_bench:   {primary:['chest'],                   secondary:['triceps','shoulders'],      mechanics:['horizontal_push','compound','bilateral']},
+  pl_chest:   {primary:['chest'],                   secondary:['triceps','shoulders'],      mechanics:['horizontal_push','compound','bilateral']},
   mach_chest: {primary:['chest'],                   secondary:['triceps','shoulders'],      mechanics:['horizontal_push','compound','bilateral']},
   inc_mach_press:{primary:['upper_chest','chest'],  secondary:['triceps','shoulders'],      mechanics:['horizontal_push','compound','bilateral']},
   mach_sh_press:{primary:['shoulders'],             secondary:['triceps','upper_chest'],    mechanics:['vertical_push','compound','bilateral','overhead']},
@@ -883,7 +880,6 @@ const MUSCLE_META = {
   lat_cable:  {primary:['side_delts'],              secondary:[],                           mechanics:['lateral_raise','isolation']},
   lat_cab_p:  {primary:['side_delts'],              secondary:[],                           mechanics:['lateral_raise','isolation']},
   lat_db_p:   {primary:['side_delts'],              secondary:[],                           mechanics:['lateral_raise','isolation']},
-  calf_p:     {primary:['calves'],                  secondary:[],                           mechanics:['calf_isolation','bilateral']},
   arnold:     {primary:['shoulders'],               secondary:['triceps'],                  mechanics:['vertical_push','compound','bilateral','overhead']},
   front_raise:{primary:['front_delts'],             secondary:[],                           mechanics:['isolation','vertical_push','overhead']},
   tri_push:   {primary:['triceps'],                 secondary:[],                           mechanics:['elbow_extension','isolation']},
@@ -905,7 +901,6 @@ const MUSCLE_META = {
   neutral_pull:{primary:['lats'],                    secondary:['biceps','rear_delts'],      mechanics:['vertical_pull','compound','bilateral']},
   sa_cable_row:{primary:['lats'],                    secondary:['biceps','traps'],           mechanics:['horizontal_pull','compound','unilateral']},
   wide_row:   {primary:['traps','rhomboids','rear_delts'],secondary:['lats','biceps'],       mechanics:['horizontal_pull','compound','bilateral']},
-  meadows:    {primary:['lats','traps'],             secondary:['biceps','rear_delts'],      mechanics:['horizontal_pull','compound','unilateral']},
   straight_pull:{primary:['lats'],                   secondary:[],                           mechanics:['vertical_pull','isolation']},
   cable_pullover:{primary:['lats'],                  secondary:['chest'],                    mechanics:['vertical_pull','isolation']},
   rev_pec:    {primary:['rear_delts'],               secondary:['traps'],                    mechanics:['fly','isolation']},
@@ -932,7 +927,6 @@ const MUSCLE_META = {
   rdl:        {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral','spinal_loading']},
   smith_rdl:  {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral','spinal_loading']},
   sldl:       {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral','spinal_loading']},
-  back_ext:   {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral']},
   smith_split:{primary:['quads','glutes'],            secondary:['hamstrings'],               mechanics:['knee_dominant','compound','unilateral']},
   sl_press:   {primary:['quads','glutes'],            secondary:['hamstrings'],               mechanics:['knee_dominant','compound','unilateral']},
   bss:        {primary:['quads','glutes'],            secondary:['hamstrings','calves'],      mechanics:['knee_dominant','compound','unilateral']},
@@ -944,9 +938,7 @@ const MUSCLE_META = {
   sl_ext:     {primary:['quads'],                    secondary:[],                           mechanics:['knee_extension','isolation','unilateral']},
   hip_add:    {primary:['adductors'],                secondary:[],                           mechanics:['isolation','bilateral']},
   hip_abd:    {primary:['glute_med'],                secondary:[],                           mechanics:['isolation','bilateral']},
-  calves:     {primary:['calves'],                   secondary:[],                           mechanics:['calf_isolation','bilateral']},
   calves_seat:{primary:['calves','soleus'],           secondary:[],                           mechanics:['calf_isolation','bilateral']},
-  calf_lp:    {primary:['calves'],                   secondary:[],                           mechanics:['calf_isolation','bilateral']},
 };
 
 // Helper: get muscle meta for an exercise (returns null if not found)
@@ -975,7 +967,6 @@ const EX_LOAD = {
   rdl:        {axial:2, pattern:'hinge',          sfr:'high'},
   smith_rdl:  {axial:2, pattern:'hinge',          sfr:'high'},
   sldl:       {axial:1, pattern:'hinge',          sfr:'high'},
-  back_ext:   {axial:1, pattern:'hinge',          sfr:'med'},
   sl_press:   {axial:0, pattern:'squat_machine',  sfr:'med'},
   bss:        {axial:1, pattern:'lunge',          sfr:'high'},
   lunges:     {axial:1, pattern:'lunge',          sfr:'high'},
@@ -987,9 +978,7 @@ const EX_LOAD = {
   sl_ext:     {axial:0, pattern:'quad_ext',       sfr:'high'},
   hip_add:    {axial:0, pattern:'hip_add',        sfr:'med'},
   hip_abd:    {axial:0, pattern:'hip_abd',        sfr:'med'},
-  calves:     {axial:0, pattern:'calf',           sfr:'high'},
   calves_seat:{axial:0, pattern:'calf',           sfr:'high'},
-  calf_lp:    {axial:0, pattern:'calf',           sfr:'high'},
   // ── PULL ──
   lat_pull:   {axial:0, pattern:'vert_pull',      sfr:'high'},
   pullups:    {axial:1, pattern:'vert_pull',      sfr:'high'},
@@ -1002,7 +991,6 @@ const EX_LOAD = {
   neutral_pull:{axial:0, pattern:'vert_pull',     sfr:'high'},
   sa_cable_row:{axial:0, pattern:'horiz_pull_sup',sfr:'high'},
   wide_row:   {axial:0, pattern:'horiz_pull_sup', sfr:'high'},
-  meadows:    {axial:1, pattern:'horiz_pull_free',sfr:'high'},
   straight_pull:{axial:0, pattern:'lat_iso',      sfr:'high'},
   cable_pullover:{axial:0, pattern:'lat_iso',     sfr:'med'},
   face_pull:  {axial:0, pattern:'rear_delt',      sfr:'high'},
@@ -1028,6 +1016,7 @@ const EX_LOAD = {
   inc_db_press:{axial:0, pattern:'horiz_push',    sfr:'high'},
   bb_bench:   {axial:1, pattern:'horiz_push',     sfr:'high'},
   mach_chest: {axial:0, pattern:'horiz_push',     sfr:'high'},
+  pl_chest:   {axial:0, pattern:'horiz_push',     sfr:'high'},
   inc_mach_press:{axial:0, pattern:'horiz_push',  sfr:'high'},
   mach_sh_press:{axial:0, pattern:'vert_push',    sfr:'high'},
   cable_fly:  {axial:0, pattern:'fly',            sfr:'high'},
@@ -1043,7 +1032,6 @@ const EX_LOAD = {
   lat_cable:  {axial:0, pattern:'lateral',        sfr:'high'},
   lat_cab_p:  {axial:0, pattern:'lateral',        sfr:'high'},
   lat_db_p:   {axial:0, pattern:'lateral',        sfr:'high'},
-  calf_p:     {axial:0, pattern:'calf',           sfr:'high'},
   arnold:     {axial:1, pattern:'vert_push',      sfr:'high'},
   front_raise:{axial:0, pattern:'front_raise',    sfr:'med'},
   tri_push:   {axial:0, pattern:'tri_ext',        sfr:'high'},
@@ -2547,6 +2535,7 @@ function getLastLegSession(){
     if(!Array.isArray(DB[exId])) continue;
     for(const e of DB[exId]){
       if(!e || e.day!=='legs' || !Array.isArray(e.sets) || !e.sets.length) continue;
+      if(S.active && e.week===S.week && e.session===S.session) continue; // today's session isn't "last"
       const score=(e.week||0)*1000+(e.session||0);
       if(score>bestScore){ bestScore=score; best={week:e.week, session:e.session}; }
     }
@@ -2559,6 +2548,16 @@ function getLastLegSession(){
 function getLastLegFocus(){
   const last=getLastLegSession();
   if(!last) return null;
+  // Go by what you actually DID. If the app planned a quad day but you did
+  // RDLs, that was a hinge day — the planned label is only a fallback.
+  const did=catId=>{
+    const c=EXERCISE_DB.legs.categories.find(c=>c.id===catId);
+    return !!c && c.exercises.some(x=>(DB[x.id]||[]).some(e=>e && e.week===last.week &&
+      e.session===last.session && Array.isArray(e.sets) && e.sets.some(Boolean)));
+  };
+  const didQuad=did('legs_quad'), didHinge=did('legs_hinge');
+  if(didHinge && !didQuad) return 'hinge';
+  if(didQuad && !didHinge) return 'quad';
   for(const exId of Object.keys(DB||{})){
     if(!Array.isArray(DB[exId])) continue;
     const e=DB[exId].find(x=>x && x.day==='legs' && x.week===last.week && x.session===last.session && (x.legFocus==='quad'||x.legFocus==='hinge'));
@@ -2572,12 +2571,14 @@ function getLastLegFocus(){
 // Resolve TODAY'S leg focus. During an active leg session the focus is
 // locked (set at confirmSession). Otherwise alternate from history.
 function getLegFocus(){
-  if(S.active && S.lastDayId==='legs' && (S.legFocus==='quad'||S.legFocus==='hinge'))
-    return S.legFocus;
+  if(S.active && S.lastDayId==='legs' && (S.legFocus==='quad'||S.legFocus==='hinge') &&
+     Object.keys(S.setData||{}).length) return S.legFocus;
   const lastF=getLastLegFocus();
-  if(lastF==='hinge') return 'quad';
-  if(lastF==='quad')  return 'hinge';
-  return 'hinge'; // first-ever leg day: heavy RDL + machine quad = 1 axial lift
+  const f = lastF==='hinge' ? 'quad' : lastF==='quad' ? 'hinge'
+          : 'hinge'; // first-ever leg day: heavy RDL + machine quad = 1 axial lift
+  // Keep today's lock in step so the first logged set stamps the right focus.
+  if(S.active && S.lastDayId==='legs') S.legFocus=f;
+  return f;
 }
 
 // Sum the axial cost of every logged exercise across the last N real
@@ -2923,7 +2924,7 @@ function getInc(ex, aggressive){
   if(['laterals','lat_cable','lat_cab_p','lat_db_p','lat_mach','lat_mach_p','cable_y','ham_curl','front_raise','tri_kick',
       'rev_fly','cable_rd_fly','spider_curl','inc_curl','bayes_curl','sa_tri_ext','lth_fly'].includes(ex.id)) return 2.5;
   // Calves and leg press - big jumps (incl. pull-day calf raises)
-  if(['calves','calves_seat','leg_press','calf_p','calf_seat_p','calf_lp'].includes(ex.id)) return aggressive?30:20;
+  if(['calves_seat','leg_press','calf_seat_p'].includes(ex.id)) return aggressive?30:20;
   // Leg compounds
   if(['hack_sq','rdl','bb_squat','sldl','pendulum','smith_sq','smith_rdl'].includes(ex.id)) return aggressive?15:10;
   // Single leg
@@ -2934,7 +2935,7 @@ function getInc(ex, aggressive){
   if(['lat_pull','neutral_pull','bar_row','cable_row','pendlay','db_row','sa_pull',
       'wide_row'].includes(ex.id)) return aggressive?15:10;
   // Main presses
-  if(['ohp','cgbp','bb_bench','mach_chest','inc_mach_press','mach_sh_press'].includes(ex.id)) return aggressive?10:5;
+  if(['ohp','cgbp','bb_bench','mach_chest','pl_chest','inc_mach_press','mach_sh_press'].includes(ex.id)) return aggressive?10:5;
   // Bodyweight - not applicable but return 5 as fallback
   if(ex.unit==='BW'||ex.unit==='band') return 5;
   // Everything else (DB bench, curls, cable work, etc)
