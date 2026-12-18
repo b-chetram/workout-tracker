@@ -640,7 +640,7 @@ const EXERCISE_DB = {
         {id:'inc_db_press',name:'Incline DB Press',          sets:3, rep:'8 to 12', sw:60,  unit:'lb DB',   equip:'dumbbell', prog:'Bench at 30 degrees. Deep stretch at the bottom, press slightly back over the shoulders. Hit top of range → add 5 lb.'},
         {id:'bb_bench',  name:'Barbell Bench Press',         sets:3, rep:'6 to 10', sw:135, unit:'lb',      equip:'barbell', prog:'Shoulder blades pinned, bar to mid-chest, controlled touch. Hit top of range 2 sessions → add 5 lb.'},
         {id:'mach_chest',name:'Machine Chest Press',         sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Seat so handles line up with mid-chest. Stable enough to push close to failure safely. Hit top of range → add weight.'},
-        {id:'pl_chest',  name:'Plate-Loaded Chest Press',    sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Hammer Strength style. Log the plate weight the same way every time (total, not per side). Deep stretch at the bottom, press to just short of lockout. Hit top of range → add weight.'},
+        {id:'pl_chest',  name:'Plate-Loaded Chest Press',    sets:3, rep:'8 to 12', sw:180, unit:'lb',      equip:'machine', prog:'Hammer Strength style. Log the plate weight the same way every time (total, not per side). Deep stretch at the bottom, press to just short of lockout. Hit top of range → add weight.'},
         {id:'inc_mach_press',name:'Plate-Loaded Incline Press',sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Upper chest focus, full stretch at the bottom. Log the plate weight the same way every time (total, not per side). Hit top of range → add weight.'},
         {id:'mach_sh_press',name:'Plate-Loaded Shoulder Press',sets:3,rep:'8 to 12',sw:70, unit:'lb',     equip:'machine', prog:'Back flat on the pad, press to just short of lockout. Log the plate weight the same way every time (total, not per side). Hit top of range → add weight.'},
       ]},
@@ -1226,10 +1226,10 @@ function getRecommendedScheme(ex){
 // ══════════════════════════════════════════════════════════════════════
 // Counts hard sets per muscle across ONE full Push/Pull/Legs rotation (the
 // most recent session of each day type), then extrapolates to a weekly
-// estimate via the ~4-day cycle (≈1.75 cycles/week). Primary muscle worked
+// estimate via the 4 workouts a week (≈1.33 cycles/week). Primary muscle worked
 // = 1 set, secondary = 0.5 (standard fractional-volume accounting). Multiple
 // primary tags that map to the same display group only count ONCE per set.
-const CYCLES_PER_WEEK = 7/4;
+const CYCLES_PER_WEEK = 4/3;
 const MUSCLE_GROUP = {
   chest:'Chest', upper_chest:'Chest',
   side_delts:'Side Delts',
@@ -1318,7 +1318,7 @@ function renderVolume(){
   }
   let html=`<div class="nip-tip" style="margin-bottom:14px">
     <div class="nip-lbl">📈 Estimated Weekly Set Volume</div>
-    <div class="nip-txt">Hard sets per muscle per week, from your most recent push/pull/legs rotation (~1.75 cycles/week). The green band is the optimal range (MAV). Primary muscle = 1 set, assisting muscle = 0.5.</div>
+    <div class="nip-txt">Hard sets per muscle per week, from your most recent push/pull/legs rotation (at 4 workouts a week). The green band is the optimal range (MAV). Primary muscle = 1 set, assisting muscle = 0.5.</div>
   </div>`;
   for(const r of rows){
     const scaleMax=Math.max(r.lm[3],r.weekly)*1.12||1;
@@ -2540,7 +2540,7 @@ function getLastLegSession(){
   for(const exId of Object.keys(DB||{})){
     if(!Array.isArray(DB[exId])) continue;
     for(const e of DB[exId]){
-      if(!e || e.day!=='legs' || !Array.isArray(e.sets) || !e.sets.length) continue;
+      if(!e || e.day!=='legs' || e.deload===true || !Array.isArray(e.sets) || !e.sets.length) continue; // a deload doesn't use up the quad/hinge turn
       if(S.active && e.week===S.week && e.session===S.session) continue; // today's session isn't "last"
       const score=(e.week||0)*1000+(e.session||0);
       if(score>bestScore){ bestScore=score; best={week:e.week, session:e.session}; }
@@ -2623,12 +2623,11 @@ function recentAxial(){
 // ══════════════════════════════════════════════════════════════════════
 // EXERCISE ROTATION  (cycle through your options, least-recently-used first)
 // ══════════════════════════════════════════════════════════════════════
-// Every slot — main compounds included — rotates each session instead of
-// repeating what you did last time. The next pick is the option you have
-// gone longest without doing (never-used equipment first), so a leg day
-// cycles front squat → leg press → pendulum → hack squat rather than
-// hammering one lift. Progression still works because each exercise keeps
-// its own weight history; you just come back to it on a longer cadence.
+// Accessory slots rotate through every option: the next pick is the one you
+// have gone longest without doing (never-used equipment first). Main slots
+// rotate the same way inside a small per-block pool (see MAIN_BLOCKS).
+// Deload work doesn't count as a lift's turn, so it comes back up at full
+// weight afterwards.
 
 // Chronological list of past sessions in which any of `ids` was logged,
 // with the set of ids used in each. The in-progress session is excluded so
@@ -2638,7 +2637,7 @@ function _slotHistory(ids){
   const map=new Map();
   ids.forEach(id=>{
     getHist(id).forEach(e=>{
-      if(!e || !Array.isArray(e.sets) || !e.sets.some(Boolean)) return;
+      if(!e || e.deload===true || !Array.isArray(e.sets) || !e.sets.some(Boolean)) return;
       const key=(e.week||0)*1000+(e.session||0);
       if(key===curKey) return;
       if(!map.has(key)) map.set(key,{key, used:new Set()});
@@ -2646,6 +2645,48 @@ function _slotHistory(ids){
     });
   });
   return [...map.values()].sort((a,b)=>a.key-b.key);
+}
+
+// ── MAIN-LIFT BLOCKS ──────────────────────────────────────────────────
+// Main lifts repeat often enough to progress: each main slot cycles a small
+// pool for one block (8 weeks at 4 workouts a week = 32 workouts), then moves
+// to the next pool. Accessories still rotate through everything. Any lift can
+// still be tapped in for the day; that doesn't change the block.
+const WORKOUTS_PER_WEEK = 4;
+const BLOCK_WORKOUTS = 8*WORKOUTS_PER_WEEK;
+const BLOCK_START_KEY = 26003; // week*1000+session of the block's first workout
+const MAIN_BLOCKS = [
+  { push_main:['inc_mach_press','pl_chest'], pull_vert:['lat_pull','pullups'],
+    pull_horiz:['db_row','cable_row'], legs_quad:['hack_sq'], legs_hinge:['rdl'] },
+  { push_main:['db_bench','mach_sh_press'], pull_vert:['neutral_pull','sa_pull'],
+    pull_horiz:['bar_row','wide_row'], legs_quad:['pendulum'], legs_hinge:['smith_rdl'] },
+];
+// Workouts finished since the first block began. Today's open session is left
+// out so logging a set can't flip the block mid-workout.
+function blockWorkoutsDone(){
+  const cur = S.active ? (S.week||0)*1000+(S.session||0) : -1;
+  const seen=new Set();
+  for(const id of Object.keys(DB||{})){
+    if(_DB_NON_EX[id] || !Array.isArray(DB[id])) continue;
+    for(const e of DB[id]){
+      if(!e || !Array.isArray(e.sets) || !e.sets.some(Boolean)) continue;
+      const key=(e.week||0)*1000+(e.session||0);
+      if(key>=BLOCK_START_KEY && key!==cur) seen.add(key);
+    }
+  }
+  return seen.size;
+}
+function mainPool(catId, ids, avail){
+  const n=Math.floor(blockWorkoutsDone()/BLOCK_WORKOUTS)%MAIN_BLOCKS.length;
+  const block=MAIN_BLOCKS[n][catId];
+  if(!block) return ids;
+  const pool=ids.filter(id=>block.includes(id) || isExBoosted(catId,id));
+  return pool.some(avail) ? pool : ids; // everything in the pool skipped → use the full slot
+}
+function blockNote(catId){
+  const done=blockWorkoutsDone(), n=Math.floor(done/BLOCK_WORKOUTS)%MAIN_BLOCKS.length;
+  const names=(MAIN_BLOCKS[n][catId]||[]).map(_exName).join(' + ');
+  return names ? `🎯 This block: ${names}. Workout ${done%BLOCK_WORKOUTS+1} of ${BLOCK_WORKOUTS}.` : '';
 }
 
 // Returns {picks, last, fresh:[ids never done before]}
@@ -2717,8 +2758,8 @@ function smartBalancedPick(catId, cat, day, applySkip){
       reason('💤 Resting the hinge — quad focus today. Hamstrings are covered by your leg curl. Tap to add if you want it.');
       return [];
     }
-    const res=rotatePick(ids,1,avail,catId);
-    reason(rotateReason(res) || 'Hinge focus — this is today’s ONE heavy compound. Go hard here.');
+    const res=rotatePick(mainPool(catId,ids,avail),1,avail,catId);
+    reason('Hinge focus — this is today’s ONE heavy compound. '+blockNote(catId));
     return res.picks;
   }
   if(day.id==='legs' && cat.id==='legs_quad'){
@@ -2726,23 +2767,26 @@ function smartBalancedPick(catId, cat, day, applySkip){
       reason('💤 Resting heavy squats — hinge focus today. Quads are covered by your leg extension. Tap to add if you want it.');
       return [];
     }
-    const res=rotatePick(ids,1,avail,catId);
-    reason(rotateReason(res) || 'Quad focus — this is today’s ONE heavy compound. Go hard here.');
+    const res=rotatePick(mainPool(catId,ids,avail),1,avail,catId);
+    reason('Quad focus — this is today’s ONE heavy compound. '+blockNote(catId));
     return res.picks;
   }
 
   // ── CROSS-DAY RECOVERY: if the rotation lands on a heavy spinal-loading row
   //    and your spine is already taxed from recent sessions, use a supported row.
   if(cat.id==='pull_horiz'){
-    const res=rotatePick(ids,1,avail,catId);
+    const pool=mainPool(catId,ids,avail);
+    const res=rotatePick(pool,1,avail,catId);
     if(recentAxial()>=3 && res.picks.length && getLoad(res.picks[0]).axial>=2){
-      const low=rotatePick(ids.filter(id=>getLoad(id).axial<=1),1,avail,catId);
+      const supported=list=>list.filter(id=>getLoad(id).axial<=1);
+      let low=rotatePick(supported(pool),1,avail,catId);
+      if(!low.picks.length) low=rotatePick(supported(ids),1,avail,catId);
       if(low.picks.length){
         reason(`Supported row today instead of ${_exName(res.picks[0])} — heavy hinge/squat in your recent sessions.`);
         return low.picks;
       }
     }
-    reason(rotateReason(res));
+    reason(blockNote(catId));
     return res.picks;
   }
 
@@ -2759,8 +2803,9 @@ function autoPickForCat(cat, day){
   if(smart) return smart;
   const lim = getCatLimits(cat);
   const count = cat.isMain ? 1 : (lim.min>0 ? lim.max : 0);
-  const res = rotatePick(cat.exercises.map(e=>e.id), count, id=>!skipSet.has(id), cat.id);
-  const why = rotateReason(res);
+  const ids = cat.exercises.map(e=>e.id), avail = id=>!skipSet.has(id);
+  const res = rotatePick(cat.isMain ? mainPool(cat.id,ids,avail) : ids, count, avail, cat.id);
+  const why = cat.isMain ? blockNote(cat.id) : rotateReason(res);
   if(why) _selectionReasons[cat.id]=why;
   return res.picks;
 }
@@ -3327,7 +3372,7 @@ function getTotalLoggedSessions(){
 }
 // Count real (non-deload) sessions since the most recent deload session.
 // This is robust to the week counter, so deload timing works long-term even
-// if S.week isn't advancing. ~12 sessions ≈ 4 P/Pull/Legs rotations.
+// if S.week isn't advancing. 24 workouts ≈ 6 weeks at 4 a week.
 function getSessionsSinceDeload(){
   let lastDeloadScore=-1;
   for(const exId of Object.keys(DB||{})){
@@ -3343,35 +3388,28 @@ function getSessionsSinceDeload(){
     for(const e of DB[exId]){
       if(!e||e.deload===true||!Array.isArray(e.sets)||!e.sets.length) continue;
       const score=(e.week||0)*1000+(e.session||0);
-      if(score>lastDeloadScore) since.add(score);
+      // A deload you confirmed without logging light sets still resets the count.
+      if(score>lastDeloadScore && (e.week||0)>(S.deload.lastWeek||0)) since.add(score);
     }
   }
   return since.size;
 }
 
+// Deload every 6 weeks of real training (24 workouts at 4 a week). Counted in
+// workouts, not the week number, because an app "week" is one 3-day rotation.
+const DELOAD_WORKOUTS = 6*WORKOUTS_PER_WEEK;
+function workoutsToDeload(){
+  return DELOAD_WORKOUTS + (S.deload.postponeCount||0)*WORKOUTS_PER_WEEK - getSessionsSinceDeload();
+}
 function shouldRecommendDeload(){
-  const weeksSinceLast = S.week - (S.deload.lastWeek||0);
-  const baseInterval = 4;
-  const adjusted = baseInterval + (S.deload.postponeCount||0);
-  if(weeksSinceLast >= adjusted) return true;
-  // Session-based trigger — robust even when the week counter doesn't advance.
-  // 12 working sessions ≈ 4 weeks of training. Postpones extend it by 3 each.
-  if(getSessionsSinceDeload() >= 12 + (S.deload.postponeCount||0)*3) return true;
+  if(workoutsToDeload() <= 0) return true;
   // Early trigger: 2+ injury/recovery skips in last 14 days AND at least 2 weeks since last deload
-  if(weeksSinceLast >= 2 && countRecentFatigueSkips(14) >= 2) return true;
-  return false;
+  return S.week - (S.deload.lastWeek||0) >= 2 && countRecentFatigueSkips(14) >= 2;
 }
 
 function deloadReason(){
-  const weeksSinceLast = S.week - (S.deload.lastWeek||0);
-  const baseInterval = 4;
-  const adjusted = baseInterval + (S.deload.postponeCount||0);
-  if(weeksSinceLast >= adjusted){
-    return `You've pushed hard for ${weeksSinceLast} weeks. A deload week will help recovery and future gains.`;
-  }
-  const sinceDeload=getSessionsSinceDeload();
-  if(sinceDeload >= 12 + (S.deload.postponeCount||0)*3){
-    return `You've logged ${sinceDeload} hard sessions since your last deload. Time for a lighter week to recover and come back stronger.`;
+  if(workoutsToDeload() <= 0){
+    return `You've logged ${getSessionsSinceDeload()} hard workouts since your last deload. Time for a lighter week to recover and come back stronger.`;
   }
   const fatigueSkips=countRecentFatigueSkips(14);
   if(fatigueSkips>=2){
@@ -3919,14 +3957,8 @@ function syncSessSheet(){
     wh.textContent='🔋 Deload active';
     wh.style.color='#e8a838';
   } else {
-    const sinceLast = SESS.week - (S.deload.lastWeek||0);
-    const nextDeload = 4 + (S.deload.postponeCount||0);
-    const remaining = nextDeload - sinceLast;
-    if(remaining > 0){
-      wh.textContent=`Week ${SESS.week} · ${remaining} week${remaining>1?'s':''} to deload`;
-    } else {
-      wh.textContent=`Week ${SESS.week} · Deload due soon`;
-    }
+    const left = workoutsToDeload();
+    wh.textContent=`Week ${SESS.week} · ${left} workout${left===1?'':'s'} to deload`;
     wh.style.color='#555';
   }
   document.getElementById('sess-hint').textContent=`Session ${SESS.session} this week`;
@@ -4454,7 +4486,7 @@ function render(){
       const _prim=(getMeta(ex.id)||{}).primary||[];
       const tagCls=cat.isMain?'tag-main':_prim.includes('triceps')?'tag-tri':_prim.includes('biceps')?'tag-bi':'tag-acc';
 
-      // Main lift indicator with sticky-rotation context
+      // Main lift indicator with block context
       let mainHtml='';
       if(cat.isMain){
         const recId = autoPickForCat(cat, day)[0] || null;
@@ -4465,8 +4497,8 @@ function render(){
           rotLine1 = `Last ${day.label} session you did: ${lastIds.map(_exName).join(' + ')}`;
           if(ex.id===recId){
             rotLine2 = lastIds.includes(ex.id)
-              ? `${ex.name} again — it's the only option left in this slot`
-              : `🔄 Rotating to ${ex.name} today`;
+              ? `🎯 ${ex.name} again. Beat last time.`
+              : `🎯 ${ex.name} today`;
           } else if(recId){
             rotLine2 = `Recommended: ${_exName(recId)}  (you chose ${ex.name} instead)`;
           } else {
@@ -4474,7 +4506,7 @@ function render(){
           }
         } else {
           rotLine1 = 'First session in this slot. Start here.';
-          rotLine2 = 'The app rotates this slot every session, longest-unused first.';
+          rotLine2 = 'The app repeats a small set of main lifts each block so you can progress on them.';
         }
         mainHtml=`<div class="main-indicator">
           <div class="main-star">⭐</div>
