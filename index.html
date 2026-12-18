@@ -641,8 +641,8 @@ const EXERCISE_DB = {
         {id:'bb_bench',  name:'Barbell Bench Press',         sets:3, rep:'6 to 10', sw:135, unit:'lb',      equip:'barbell', prog:'Shoulder blades pinned, bar to mid-chest, controlled touch. Hit top of range 2 sessions → add 5 lb.'},
         {id:'mach_chest',name:'Machine Chest Press',         sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Seat so handles line up with mid-chest. Stable enough to push close to failure safely. Hit top of range → add weight.'},
         {id:'pl_chest',  name:'Plate-Loaded Chest Press',    sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Hammer Strength style. Log the plate weight the same way every time (total, not per side). Deep stretch at the bottom, press to just short of lockout. Hit top of range → add weight.'},
-        {id:'inc_mach_press',name:'Incline Machine Press',   sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Hammer Strength style. Upper chest focus, full stretch at the bottom. Hit top of range → add weight.'},
-        {id:'mach_sh_press',name:'Seated Machine Shoulder Press',sets:3,rep:'8 to 12',sw:70, unit:'lb',     equip:'machine', prog:'Back flat on the pad, press to just short of lockout. Hit top of range → add weight.'},
+        {id:'inc_mach_press',name:'Plate-Loaded Incline Press',sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Upper chest focus, full stretch at the bottom. Log the plate weight the same way every time (total, not per side). Hit top of range → add weight.'},
+        {id:'mach_sh_press',name:'Plate-Loaded Shoulder Press',sets:3,rep:'8 to 12',sw:70, unit:'lb',     equip:'machine', prog:'Back flat on the pad, press to just short of lockout. Log the plate weight the same way every time (total, not per side). Hit top of range → add weight.'},
       ]},
       { id:'push_chest', name:'Chest Accessory', min:1, max:2, exercises:[
         {id:'cable_fly', name:'Cable Flyes',                sets:3, rep:'12 to 15',sw:30,  unit:'lb cable',equip:'cable', prog:'Hit 3×15 → add 5 lb. Squeeze at center, 2 sec negative.'},
@@ -743,6 +743,10 @@ const EXERCISE_DB = {
       { id:'legs_hinge', name:'Hip Hinge (Main)', min:1, max:1, isMain:true, exercises:[
         {id:'rdl',       name:'Romanian Deadlift',          sets:3, rep:'8 to 10', sw:195, unit:'lb',      equip:'barbell', prog:'Hit 3×10 → add 10 lb. Feel hamstring stretch every rep.'},
         {id:'smith_rdl', name:'Smith Machine RDL',          sets:3, rep:'8 to 10', sw:135, unit:'lb',      equip:'machine', prog:'Hips back, bar tracks the thighs, stop at a full hamstring stretch. Hit 3×10 → add 10 lb.'},
+      ]},
+      { id:'legs_hinge_acc', name:'Hinge Accessory (optional)', min:0, max:1, optional:true,
+        note:'Optional light hinge after your main lift. Best on quad days. It never counts as your main hinge, so the quad/hinge rotation stays the same.', exercises:[
+        {id:'back_ext',  name:'45° Back Extension',         sets:3, rep:'10 to 15',sw:25,  unit:'lb plate',equip:'machine', prog:'Pad just below the hip crease. Hinge at the hips, full hamstring stretch at the bottom, squeeze the glutes to a straight line. Do not over-arch at the top. Hit 3×15 → add weight.'},
         {id:'sldl',      name:'Stiff Leg Deadlift (DB)',    sets:3, rep:'10 to 12',sw:60,  unit:'lb DB',   equip:'dumbbell', prog:'Hit 3×12 → add 5 lb. Slight knee bend, deep stretch.'},
       ]},
       { id:'legs_single', name:'Single Leg / Accessory (optional)', min:0, max:1, optional:true,
@@ -926,6 +930,7 @@ const MUSCLE_META = {
   smith_sq:   {primary:['quads','glutes'],            secondary:['hamstrings','core'],        mechanics:['knee_dominant','compound','bilateral','spinal_loading']},
   rdl:        {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral','spinal_loading']},
   smith_rdl:  {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral','spinal_loading']},
+  back_ext:   {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral']},
   sldl:       {primary:['hamstrings','glutes'],       secondary:['lower_back'],               mechanics:['hip_dominant','compound','bilateral','spinal_loading']},
   smith_split:{primary:['quads','glutes'],            secondary:['hamstrings'],               mechanics:['knee_dominant','compound','unilateral']},
   sl_press:   {primary:['quads','glutes'],            secondary:['hamstrings'],               mechanics:['knee_dominant','compound','unilateral']},
@@ -966,6 +971,7 @@ const EX_LOAD = {
   smith_sq:   {axial:2, pattern:'squat_bar',      sfr:'high'},
   rdl:        {axial:2, pattern:'hinge',          sfr:'high'},
   smith_rdl:  {axial:2, pattern:'hinge',          sfr:'high'},
+  back_ext:   {axial:1, pattern:'hinge',          sfr:'med'},
   sldl:       {axial:1, pattern:'hinge',          sfr:'high'},
   sl_press:   {axial:0, pattern:'squat_machine',  sfr:'med'},
   bss:        {axial:1, pattern:'lunge',          sfr:'high'},
@@ -2926,9 +2932,9 @@ function getInc(ex, aggressive){
   // Calves and leg press - big jumps (incl. pull-day calf raises)
   if(['calves_seat','leg_press','calf_seat_p'].includes(ex.id)) return aggressive?30:20;
   // Leg compounds
-  if(['hack_sq','rdl','bb_squat','sldl','pendulum','smith_sq','smith_rdl'].includes(ex.id)) return aggressive?15:10;
+  if(['hack_sq','rdl','bb_squat','pendulum','smith_sq','smith_rdl'].includes(ex.id)) return aggressive?15:10;
   // Single leg
-  if(['sl_press','bss','lunges','step_ups','smith_split'].includes(ex.id)) return aggressive?10:5;
+  if(['sldl','back_ext','sl_press','bss','lunges','step_ups','smith_split'].includes(ex.id)) return aggressive?10:5;
   // Leg isolation + hip machines
   if(['leg_curl','lying_curl','leg_ext','sl_ext','hip_add','hip_abd'].includes(ex.id)) return 5;
   // Back compounds - handle bigger jumps
