@@ -634,7 +634,7 @@ const EXERCISE_DB = {
   push: {
     label:'PUSH', sub:'Chest · Shoulders · Triceps', color:'#e8a838',
     categories: [
-      { id:'push_main', name:'Main Press', min:1, max:1, isMain:true, exercises:[
+      { id:'push_main', name:'Main Presses', min:1, max:2, auto:2, isMain:true, exercises:[
         {id:'ohp',       name:'Overhead Press',              sets:3, rep:'6 to 10', sw:115, unit:'lb',      equip:'barbell', alt:['Barbell OHP','Dumbbell OHP'], prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 5 lb.'},
         {id:'db_bench',  name:'Flat DB Bench Press',         sets:3, rep:'8 to 12', sw:60,  unit:'lb DB',   equip:'dumbbell', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 5 lb.'},
         {id:'inc_db_press',name:'Incline DB Press',          sets:3, rep:'8 to 12', sw:60,  unit:'lb DB',   equip:'dumbbell', prog:'Bench at 30 degrees. Deep stretch at the bottom, press slightly back over the shoulders. Hit top of range → add 5 lb.'},
@@ -644,7 +644,7 @@ const EXERCISE_DB = {
         {id:'inc_mach_press',name:'Plate-Loaded Incline Press',sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Upper chest focus, full stretch at the bottom. Log the plate weight the same way every time (total, not per side). Hit top of range → add weight.'},
         {id:'mach_sh_press',name:'Plate-Loaded Shoulder Press',sets:3,rep:'8 to 12',sw:70, unit:'lb',     equip:'machine', prog:'Back flat on the pad, press to just short of lockout. Log the plate weight the same way every time (total, not per side). Hit top of range → add weight.'},
       ]},
-      { id:'push_chest', name:'Chest Accessory', min:1, max:2, exercises:[
+      { id:'push_chest', name:'Chest Accessory', min:1, max:2, auto:1, exercises:[
         {id:'cable_fly', name:'Cable Flyes',                sets:3, rep:'12 to 15',sw:30,  unit:'lb cable',equip:'cable', prog:'Hit 3×15 → add 5 lb. Squeeze at center, 2 sec negative.'},
         {id:'db_fly',    name:'Dumbbell Flyes',             sets:3, rep:'10 to 12',sw:30,  unit:'lb DB',   equip:'dumbbell', prog:'Hit 3×12 → add 2.5 lb. Big stretch at bottom, slight bend in elbows.'},
         {id:'pec_deck',  name:'Pec Deck (Machine Fly)',     sets:3, rep:'12 to 15',sw:90,  unit:'lb',      equip:'machine', prog:'Let the arms open into a full stretch, squeeze hard at the center. Hit 3×15 → add weight.'},
@@ -677,19 +677,19 @@ const EXERCISE_DB = {
     label:'PULL', sub:'Back · Biceps · Rear Delts', color:'#4f9ef5',
     categories: [
       { id:'pull_vert', name:'Vertical Pull', min:1, max:1, isMain:true, exercises:[
-        {id:'lat_pull',  name:'Lat Pulldown',               sets:3, rep:'8 to 12', sw:175, unit:'lb',      equip:'cable', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
-        {id:'pullups',   name:'Weighted Pull Ups',          sets:3, rep:'6 to 10', sw:25,  unit:'lb belt', equip:'bodyweight', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 5 lb.'},
-        {id:'pullups_bw',name:'Pull Ups (Bodyweight)',      sets:3, rep:'8 to 12', sw:0,   unit:'BW',      equip:'bodyweight', prog:'Hit 3×12 → add weight. Full dead hang each rep.'},
-        {id:'sa_pull',   name:'Single Arm Pulldown',        sets:3, rep:'10 to 12',sw:80,  unit:'lb cable',equip:'cable', prog:'Hit 3×12 → add 5 lb. Great for fixing imbalances.'},
-        {id:'neutral_pull',name:'Neutral/Close-Grip Pulldown',sets:3,rep:'8 to 12',sw:150, unit:'lb',      equip:'cable', prog:'Neutral handle, pull to upper chest, full stretch at the top. Hit top of range 2 sessions → add 10 lb.'},
+        {id:'lat_pull',  name:'Lat Pulldown',               sets:4, rep:'8 to 12', sw:175, unit:'lb',      equip:'cable', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
+        {id:'pullups',   name:'Weighted Pull Ups',          sets:4, rep:'6 to 10', sw:25,  unit:'lb belt', equip:'bodyweight', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 5 lb.'},
+        {id:'pullups_bw',name:'Pull Ups (Bodyweight)',      sets:4, rep:'8 to 12', sw:0,   unit:'BW',      equip:'bodyweight', prog:'Hit 4×12 → add weight. Full dead hang each rep.'},
+        {id:'sa_pull',   name:'Single Arm Pulldown',        sets:4, rep:'10 to 12',sw:80,  unit:'lb cable',equip:'cable', prog:'Hit 4×12 → add 5 lb. Great for fixing imbalances.'},
+        {id:'neutral_pull',name:'Neutral/Close-Grip Pulldown',sets:4,rep:'8 to 12',sw:150, unit:'lb',      equip:'cable', prog:'Neutral handle, pull to upper chest, full stretch at the top. Hit top of range 2 sessions → add 10 lb.'},
       ]},
       { id:'pull_horiz', name:'Horizontal Pull', min:1, max:1, isMain:true, exercises:[
-        {id:'bar_row',   name:'Barbell Row',                sets:3, rep:'8 to 12', sw:155, unit:'lb',      equip:'barbell', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
-        {id:'pendlay',   name:'Pendlay Row',                sets:3, rep:'6 to 10', sw:155, unit:'lb',      equip:'barbell', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
-        {id:'cable_row', name:'Seated Cable Row',           sets:3, rep:'10 to 12',sw:150, unit:'lb cable',equip:'cable', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
-        {id:'db_row',    name:'Dumbbell Row (Single Arm)',   sets:3, rep:'8 to 12', sw:70,  unit:'lb DB',   equip:'dumbbell', prog:'Hit 3×12 → add 5 lb. Full stretch at bottom, pull to hip.'},
-        {id:'sa_cable_row',name:'Single-Arm Cable Row',     sets:3, rep:'10 to 12',sw:60,  unit:'lb cable',equip:'cable', prog:'Reach forward into a full lat stretch, pull the elbow back past the torso. Hit 3×12 → add 5 lb.'},
-        {id:'wide_row',  name:'Wide-Grip Cable Row',        sets:3, rep:'10 to 12',sw:110, unit:'lb cable',equip:'cable', prog:'Wide bar, elbows flared, pull to the upper chest. Upper back and rear delt focus. Hit 3×12 → add 5 lb.'},
+        {id:'bar_row',   name:'Barbell Row',                sets:4, rep:'8 to 12', sw:155, unit:'lb',      equip:'barbell', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
+        {id:'pendlay',   name:'Pendlay Row',                sets:4, rep:'6 to 10', sw:155, unit:'lb',      equip:'barbell', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
+        {id:'cable_row', name:'Seated Cable Row',           sets:4, rep:'10 to 12',sw:150, unit:'lb cable',equip:'cable', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
+        {id:'db_row',    name:'Dumbbell Row (Single Arm)',   sets:4, rep:'8 to 12', sw:70,  unit:'lb DB',   equip:'dumbbell', prog:'Hit 4×12 → add 5 lb. Full stretch at bottom, pull to hip.'},
+        {id:'sa_cable_row',name:'Single-Arm Cable Row',     sets:4, rep:'10 to 12',sw:60,  unit:'lb cable',equip:'cable', prog:'Reach forward into a full lat stretch, pull the elbow back past the torso. Hit 4×12 → add 5 lb.'},
+        {id:'wide_row',  name:'Wide-Grip Cable Row',        sets:4, rep:'10 to 12',sw:110, unit:'lb cable',equip:'cable', prog:'Wide bar, elbows flared, pull to the upper chest. Upper back and rear delt focus. Hit 4×12 → add 5 lb.'},
       ]},
       { id:'pull_lat', name:'Lat Isolation (optional)', min:0, max:1, optional:true,
         note:'Optional — add a lat isolation finisher if you want extra lat work today.', exercises:[
@@ -734,18 +734,18 @@ const EXERCISE_DB = {
     label:'LEGS', sub:'Quads · Hamstrings · Calves', color:'#5ec46a',
     categories: [
       { id:'legs_quad', name:'Quad Dominant (Main)', min:1, max:1, isMain:true, exercises:[
-        {id:'hack_sq',   name:'Hack Squat',                sets:3, rep:'8 to 10', sw:120, unit:'lb',      equip:'machine', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
-        {id:'bb_squat',  name:'Front Squat',                sets:3, rep:'6 to 10', sw:165, unit:'lb',      equip:'barbell', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb. Upright torso, elbows high.'},
-        {id:'leg_press', name:'Leg Press',                  sets:3, rep:'10 to 12',sw:360, unit:'lb',      equip:'machine', prog:'Hit 3×12 → add 20 lb. Full ROM, do not lock knees.'},
-        {id:'pendulum',  name:'Pendulum Squat',             sets:3, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Knees travel forward, sink into a deep quad stretch at the bottom. Hit top of range 2 sessions → add 10 lb.'},
-        {id:'smith_sq',  name:'Smith Machine Squat',        sets:3, rep:'6 to 10', sw:135, unit:'lb',      equip:'machine', prog:'Feet slightly forward of the bar, sit straight down, full depth. Hit top of range 2 sessions → add 10 lb.'},
+        {id:'hack_sq',   name:'Hack Squat',                sets:4, rep:'8 to 10', sw:120, unit:'lb',      equip:'machine', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb.'},
+        {id:'bb_squat',  name:'Front Squat',                sets:4, rep:'6 to 10', sw:165, unit:'lb',      equip:'barbell', prog:'Leave 1 to 2 RIR on sets 1 to 2, push last set to failure. Hit top of range 2 sessions → add 10 lb. Upright torso, elbows high.'},
+        {id:'leg_press', name:'Leg Press',                  sets:4, rep:'10 to 12',sw:360, unit:'lb',      equip:'machine', prog:'Hit 4×12 → add 20 lb. Full ROM, do not lock knees.'},
+        {id:'pendulum',  name:'Pendulum Squat',             sets:4, rep:'8 to 12', sw:90,  unit:'lb',      equip:'machine', prog:'Knees travel forward, sink into a deep quad stretch at the bottom. Hit top of range 2 sessions → add 10 lb.'},
+        {id:'smith_sq',  name:'Smith Machine Squat',        sets:4, rep:'6 to 10', sw:135, unit:'lb',      equip:'machine', prog:'Feet slightly forward of the bar, sit straight down, full depth. Hit top of range 2 sessions → add 10 lb.'},
       ]},
       { id:'legs_hinge', name:'Hip Hinge (Main)', min:1, max:1, isMain:true, exercises:[
         {id:'rdl',       name:'Romanian Deadlift',          sets:3, rep:'8 to 10', sw:195, unit:'lb',      equip:'barbell', prog:'Hit 3×10 → add 10 lb. Feel hamstring stretch every rep.'},
         {id:'smith_rdl', name:'Smith Machine RDL',          sets:3, rep:'8 to 10', sw:135, unit:'lb',      equip:'machine', prog:'Hips back, bar tracks the thighs, stop at a full hamstring stretch. Hit 3×10 → add 10 lb.'},
       ]},
-      { id:'legs_hinge_acc', name:'Hinge Accessory (optional)', min:0, max:1, optional:true,
-        note:'Optional light hinge after your main lift. Best on quad days. It never counts as your main hinge, so the quad/hinge rotation stays the same.', exercises:[
+      { id:'legs_hinge_acc', name:'Hinge Accessory (quad days)', min:0, max:1,
+        exercises:[
         {id:'back_ext',  name:'45° Back Extension',         sets:3, rep:'10 to 15',sw:25,  unit:'lb plate',equip:'machine', prog:'Pad just below the hip crease. Hinge at the hips, full hamstring stretch at the bottom, squeeze the glutes to a straight line. Do not over-arch at the top. Hit 3×15 → add weight.'},
         {id:'sldl',      name:'Stiff Leg Deadlift (DB)',    sets:3, rep:'10 to 12',sw:60,  unit:'lb DB',   equip:'dumbbell', prog:'Hit 3×12 → add 5 lb. Slight knee bend, deep stretch.'},
       ]},
@@ -762,8 +762,8 @@ const EXERCISE_DB = {
         {id:'lying_curl',name:'Lying Leg Curl',              sets:3, rep:'10 to 12',sw:80,  unit:'lb',      equip:'machine', prog:'Hips pressed into the pad, curl fully, 3 sec negative. Hit 3×12 → add 5 lb.'},
       ]},
       { id:'legs_ext', name:'Quad Isolation', min:1, max:1, exercises:[
-        {id:'leg_ext',   name:'Leg Extension',              sets:3, rep:'12 to 15',sw:100, unit:'lb',      equip:'machine', prog:'Hit 3×15 → add 5 lb. 2 sec squeeze at top, slow negative.'},
-        {id:'sl_ext',    name:'Single-Leg Extension',        sets:3, rep:'12 to 15 each',sw:50,unit:'lb',  equip:'machine', prog:'One leg at a time to even out left/right. 2 sec squeeze at the top. Hit 3×15 → add 5 lb.'},
+        {id:'leg_ext',   name:'Leg Extension',              sets:4, rep:'12 to 15',sw:100, unit:'lb',      equip:'machine', prog:'Hit 4×15 → add 5 lb. 2 sec squeeze at top, slow negative.'},
+        {id:'sl_ext',    name:'Single-Leg Extension',        sets:4, rep:'12 to 15 each',sw:50,unit:'lb',  equip:'machine', prog:'One leg at a time to even out left/right. 2 sec squeeze at the top. Hit 4×15 → add 5 lb.'},
       ]},
       { id:'legs_hip', name:'Hip Adduction / Abduction (optional)', min:0, max:2, optional:true,
         note:'Optional — add the adduction and/or abduction machine if you want direct inner/outer thigh work today.', exercises:[
@@ -2762,6 +2762,17 @@ function smartBalancedPick(catId, cat, day, applySkip){
     reason('Hinge focus — this is today’s ONE heavy compound. '+blockNote(catId));
     return res.picks;
   }
+  // Light hinge work goes on quad days so hamstrings get trained both ways. It
+  // never counts as the main hinge, so the quad/hinge rotation is unaffected.
+  if(day.id==='legs' && cat.id==='legs_hinge_acc'){
+    if(getLegFocus()!=='quad' || (S.selectedEx.legs_hinge||[]).length){
+      reason('💤 Not needed today — your main hinge covers this. Comes back on quad days.');
+      return [];
+    }
+    const res=rotatePick(ids,1,avail,catId);
+    reason('Light hinge for hamstrings and glutes. Do it after your main lift, and tap it off if your lower back is tired.');
+    return res.picks;
+  }
   if(day.id==='legs' && cat.id==='legs_quad'){
     if(getLegFocus()!=='quad'){
       reason('💤 Resting heavy squats — hinge focus today. Quads are covered by your leg extension. Tap to add if you want it.');
@@ -2793,6 +2804,23 @@ function smartBalancedPick(catId, cat, day, applySkip){
   return null;
 }
 
+// How many exercises the app picks for a slot by default.
+function autoCount(cat){
+  const lim=getCatLimits(cat);
+  if(cat.auto) return Math.min(cat.auto, lim.max);
+  return cat.isMain ? 1 : (lim.min>0 ? lim.max : 0);
+}
+// With two main lifts on one day, whichever went later last time goes first
+// today, so both get a turn fresh.
+function leadOrder(picks){
+  const lastKey=id=>{ const h=_slotHistory([id]); return h.length?h[h.length-1].key:-1; };
+  const pos=(id,key)=>{ const e=getHist(id).find(x=>x && (x.week||0)*1000+(x.session||0)===key); return (e&&e.pos)||0; };
+  return [...picks].sort((a,b)=>{
+    const ka=lastKey(a), kb=lastKey(b);
+    return ka!==kb ? ka-kb : pos(b,kb)-pos(a,ka);
+  });
+}
+
 // Auto-selection for a slot, ignoring any manual pick. Used by
 // getSelectedForCat and by the main-lift banner on the session card.
 function autoPickForCat(cat, day){
@@ -2801,11 +2829,12 @@ function autoPickForCat(cat, day){
   const applySkip = ids => ids.filter(id => !skipSet.has(id));
   const smart = smartBalancedPick(cat.id, cat, day, applySkip);
   if(smart) return smart;
-  const lim = getCatLimits(cat);
-  const count = cat.isMain ? 1 : (lim.min>0 ? lim.max : 0);
+  const count = autoCount(cat);
   const ids = cat.exercises.map(e=>e.id), avail = id=>!skipSet.has(id);
   const res = rotatePick(cat.isMain ? mainPool(cat.id,ids,avail) : ids, count, avail, cat.id);
-  const why = cat.isMain ? blockNote(cat.id) : rotateReason(res);
+  if(cat.isMain && res.picks.length>1) res.picks=leadOrder(res.picks);
+  let why = cat.isMain ? blockNote(cat.id) : rotateReason(res);
+  if(cat.isMain && res.picks.length>1) why=`Start with ${_exName(res.picks[0])} today. The lead press alternates. `+why;
   if(why) _selectionReasons[cat.id]=why;
   return res.picks;
 }
@@ -2893,6 +2922,8 @@ function getSelectedForCat(catId, day){
 
   const cat = day.categories.find(c=>c.id===catId);
   if(!cat) return [];
+  // You tapped everything off in a slot that allows zero: keep it off.
+  if(cat.min===0 && Array.isArray(S.selectedEx[catId]) && !S.selectedEx[catId].length) return [];
 
   // LOCK-ON: once the user has logged any set in the current session for
   // an exercise in this category, keep that exercise selected. Without
@@ -2903,11 +2934,16 @@ function getSelectedForCat(catId, day){
     .filter(ex => Object.keys(S.setData).some(k => k.startsWith(ex.id+'-')))
     .map(ex => ex.id);
   if(withCurrentData.length){
-    if(cat.isMain) return applySkip(withCurrentData.slice(0, getCatLimits(cat).max));
-    const defaults = cat.exercises
-      .filter(ex => getHist(ex.id).length>0 && !withCurrentData.includes(ex.id))
-      .map(e=>e.id);
-    return applySkip([...withCurrentData, ...defaults].slice(0, getCatLimits(cat).max));
+    // Keep the rest of today's plan as it was. Filling from the catalog order
+    // here used to swap the second accessory to the first-listed one.
+    const plan=autoPickForCat(cat, day);
+    const want=Math.max(withCurrentData.length, plan.length);
+    const merged=plan.filter(id=>withCurrentData.includes(id));
+    withCurrentData.forEach(id=>{ if(!merged.includes(id)) merged.push(id); });
+    const out=[...merged, ...plan.filter(id=>!merged.includes(id))].slice(0, want);
+    // Show them in planned order so cards don't jump around mid-workout.
+    const rank=id=>{ const i=plan.indexOf(id); return i<0?99:i; };
+    return applySkip(out.sort((x,y)=>rank(x)-rank(y)));
   }
 
   // SMART DEFAULT: optional slots dormant, leg-day focus, cross-day row
@@ -3055,14 +3091,22 @@ function getSugRaw(ex){
     const topReps=s0.reps||0;
     const tgt=botRep(ex);                 // top-set target = bottom of the range
     const earned=topReps && topReps>tgt;  // beat the target → add weight
-    const nextTopW=earned ? topW+getInc(ex,false) : topW;
+    const missed=topReps>0 && topReps<tgt;
+    // Missed the range: estimate the weight you'd get for the target reps with
+    // one in reserve. Always at least one step down, never more than 15%.
+    const stepW=getInc(ex,false)<5?2.5:5;
+    const est=topW*(1+(topReps+(s0.rir||0))/30)/(1+(tgt+1)/30);
+    const lowerW=Math.max(stepW, Math.min(topW-stepW, Math.max(Math.ceil(topW*0.85/stepW)*stepW, Math.floor(est/stepW)*stepW)));
+    const nextTopW=earned ? topW+getInc(ex,false) : missed ? lowerW : topW;
     const boW=backoffWeight(nextTopW);
     return {
-      txt: earned?`🔝 Top set → ${nextTopW} ${ex.unit}`:`🔝 ${nextTopW} ${ex.unit} top set`,
+      txt: earned?`🔝 Top set → ${nextTopW} ${ex.unit}`:missed?`🔝 Top set ↓ ${nextTopW} ${ex.unit}`:`🔝 ${nextTopW} ${ex.unit} top set`,
       go: !!earned, val:nextTopW, backoff:boW, scheme:'topback', micro:false,
       reason: earned
         ? `Top set hit ${topReps} reps (target ${tgt}+). Add weight on the top set; back-offs ~${boW} ${ex.unit}.`
-        : `Top set: aim for ${tgt}+ reps at ${nextTopW} ${ex.unit}, then 2 back-offs at ~${boW}.`
+        : missed
+        ? `${topW} only got ${topReps} reps last time (range starts at ${tgt}), so it was too heavy. Aim for ${tgt}+ at ${nextTopW} ${ex.unit}, then back-offs at ~${boW}.`
+        : `Top set: aim for ${tgt}+ reps at ${nextTopW} ${ex.unit}, then back-offs at ~${boW}.`
     };
   }
 
@@ -3297,7 +3341,7 @@ function getSugRaw(ex){
   //     recent best for that set (so a single off day doesn't lower the bar).
   //   • NEVER target above the top of the rep range. A set already at the top
   //     is done; the weight goes up once ALL sets reach the top (case 1 / 3.5).
-  if(lMin>0 && lMin<top && lReps.filter(r=>r!==null).length===ex.sets){
+  if(lMin>0 && lMin<top && lReps.filter(r=>r!==null).length>=Math.min(3,ex.sets)){
     const botR=botRep(ex);
     // Recent sessions performed at the current working weight (incl. the last).
     const sameW=h.filter(e=>{
@@ -3308,7 +3352,7 @@ function getSugRaw(ex){
       let b=0; sameW.forEach(e=>{ const s=e.sets&&e.sets[i]; if(s&&s.reps>b) b=s.reps; }); return b;
     };
     const targetReps=lReps.map((r,i)=>{
-      if(r===null) return '?';
+      if(r===null) return Math.min(Math.max(botR,lMin), top); // set added since last time: match your weakest set
       const goal=Math.max(r+1, bestForSet(i)); // beat last, or match recent best
       return Math.min(goal, top);              // but never above the range top
     });
@@ -4410,7 +4454,7 @@ function render(){
     // A leg compound the focus is resting today (engine returned []) shows as
     // "Resting" instead of a misleading "Pick 1 ⭐".
     const isDormant = sel.length===0 && (
-      cat.optional || (day.id==='legs' && (cat.id==='legs_quad'||cat.id==='legs_hinge')));
+      cat.optional || (day.id==='legs' && (cat.id==='legs_quad'||cat.id==='legs_hinge'||cat.id==='legs_hinge_acc')));
     const reqLabel = isDormant ? '💤 Resting today' : `Pick ${catLim.min}${catLim.max>catLim.min?' to '+catLim.max:''}`;
     html+=`<div class="cat-header">
       <div class="cat-name" style="color:${isDormant?'rgba(255,255,255,.28)':day.color}">${cat.name}${(cat.isMain&&!isDormant)?' ⭐':''}${overridden?' <span title="Adjusted by AI Coach" style="color:#e8a838;font-size:11px">🤖</span>':''}</div>
@@ -4441,7 +4485,8 @@ function render(){
     }
 
     // Selected exercise cards
-    cat.exercises.forEach(ex=>{
+    const cardExs = cat.isMain ? cat.exercises.slice().sort((a,b)=>sel.indexOf(a.id)-sel.indexOf(b.id)) : cat.exercises;
+    cardExs.forEach(ex=>{
       if(!sel.includes(ex.id)) return;
 
       const cc=Array.from({length:ex.sets},(_,i)=>S.setData[`${ex.id}-${i}`]?1:0).reduce((a,b)=>a+b,0);
@@ -4489,18 +4534,18 @@ function render(){
       // Main lift indicator with block context
       let mainHtml='';
       if(cat.isMain){
-        const recId = autoPickForCat(cat, day)[0] || null;
+        const recIds = autoPickForCat(cat, day);
         const slotHist = _slotHistory(cat.exercises.map(e=>e.id));
         const lastIds = slotHist.length ? [...slotHist[slotHist.length-1].used] : [];
         let rotLine1 = '', rotLine2 = '';
         if(lastIds.length){
           rotLine1 = `Last ${day.label} session you did: ${lastIds.map(_exName).join(' + ')}`;
-          if(ex.id===recId){
+          if(recIds.includes(ex.id)){
             rotLine2 = lastIds.includes(ex.id)
               ? `🎯 ${ex.name} again. Beat last time.`
               : `🎯 ${ex.name} today`;
-          } else if(recId){
-            rotLine2 = `Recommended: ${_exName(recId)}  (you chose ${ex.name} instead)`;
+          } else if(recIds.length){
+            rotLine2 = `Recommended: ${recIds.map(_exName).join(' + ')}  (you chose ${ex.name} instead)`;
           } else {
             rotLine2 = `Resting this slot today — you added ${ex.name} yourself`;
           }
